@@ -70,13 +70,19 @@ knowledge/03-output/
 - `GEMINI.md`: Gemini CLI（このリポジトリで作業する時）
 - `.kiro/steering/knowledge-entry.md`: Kiro
 
+Antigravity CLI（`agy`）も、リポジトリのルートの`AGENTS.md`を自動で読みます。
+
+### ネイティブSkill
+
+共有Skill（`knowledge/00-rules/skills/`）は、bootstrapでAntigravityのグローバルSkillとして`~/.gemini/config/skills/<name>/SKILL.md`へも配布されます。内容は正本と同一の複製で、reverse-bootstrapの対象外です（`config/bootstrap.toml`の`reverse = false`）。編集は正本に対して行ってください。
+
 ### ツール別のグローバル入口
 
 ホームへ配布すると、各ツールがグローバル設定として読むファイルです。どれも `AGENTS.md` への薄い参照です。
 
 - `.claude/CLAUDE.md`: Claude Code（`~/.claude/CLAUDE.md`）
 - `.codex/AGENTS.md`: Codex（`~/.codex/AGENTS.md`）
-- `.gemini/GEMINI.md`: Gemini CLI（`~/.gemini/GEMINI.md`）
+- `.gemini/GEMINI.md`: Gemini CLIとAntigravity CLI（`~/.gemini/GEMINI.md`。どちらもこのファイルを読みます）
 
 これらは管理ブロックで囲まれており、ファイルがすでにある場合は末尾に追記し、利用者の記述は変更しません。
 

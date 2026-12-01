@@ -337,6 +337,36 @@ def check_hybrid_skills(errors: list[str], root: Path = ROOT) -> None:
                 errors.append(f"skill references a missing script {script}: {relative}")
         if "--apply" in execution and "--apply --confirm" not in sections.get(APPROVAL_SECTION, ""):
             errors.append(f"skill with --apply must require '--apply --confirm' in '## {APPROVAL_SECTION}': {relative}")
+        for match in MARKDOWN_LINK.finditer(strip_code(text)):
+            if not EXTERNAL_LINK.match(match.group(1)):
+                errors.append(f"skill must not use relative links (native copies break them): {match.group(1)} in {relative}")
+        native_targets = load_native_skill_targets(root)
+        if native_targets is not None:
+            expected = f"{NATIVE_SKILL_ROOT}/{path.stem}/SKILL.md"
+            if native_targets.get(relative) != expected:
+                errors.append(f"skill requires a non-reverse native target to {expected}: {relative}")
+
+
+NATIVE_SKILL_ROOT = ".gemini/config/skills"
+
+
+def load_native_skill_targets(root: Path) -> dict[str, str] | None:
+    """defaultプロファイルのうち、reverse = falseの配布対象を {source: destination} で返す。設定を読めなければNone。"""
+    config_text = read_text(root / "config" / "bootstrap.toml")
+    if config_text is None:
+        return None
+    try:
+        config = tomllib.loads(config_text)
+    except tomllib.TOMLDecodeError:
+        return None
+    targets = config.get("profiles", {}).get("default", {}).get("targets", [])
+    if not isinstance(targets, list):
+        return None
+    return {
+        str(target.get("source")): str(target.get("destination"))
+        for target in targets
+        if isinstance(target, dict) and target.get("reverse") is False
+    }
 
 
 MANAGED_START = re.compile(r'<!--\s*pkw:managed:start\s+id="([^"]+)"')

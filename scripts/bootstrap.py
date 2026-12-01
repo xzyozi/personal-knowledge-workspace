@@ -47,6 +47,7 @@ class TargetSpec:
     destination: str
     mode: str
     revision: int
+    reverse: bool = True
 
 
 @dataclass
@@ -247,7 +248,12 @@ def load_settings(*, create_local_config: bool = True) -> dict[str, Any]:
             mode = str(raw.get("mode", "create-only"))
             if mode not in {"create-only", "managed-block", "update-if-unmodified"}:
                 raise BootstrapError("configuration_error", f"未対応のtarget modeです: {mode}")
-            targets.append(TargetSpec(target_id, str(raw["source"]), str(raw["destination"]), mode, int(raw.get("revision", 1))))
+            reverse = raw.get("reverse", True)
+            if not isinstance(reverse, bool):
+                raise BootstrapError("configuration_error", f"target reverseは真偽値で指定してください: {target_id}")
+            targets.append(
+                TargetSpec(target_id, str(raw["source"]), str(raw["destination"]), mode, int(raw.get("revision", 1)), reverse)
+            )
         port = int(effective.get("report", {}).get("server", {}).get("port", 8765))
         if not 1 <= port <= 65535:
             raise BootstrapError("configuration_error", "report.server.portは1から65535で指定してください")
