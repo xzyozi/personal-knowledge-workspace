@@ -324,6 +324,32 @@ def main() -> int:
             assert any(fragment in error and name in error for error in found), (fragment, found)
         assert not any("pkw-good" in error for error in found), found
 
+        native = base / "native"
+        native_skills = native / checker.SKILL_DIRECTORY
+        good = hybrid_skill("pkw-native", "なし\n", "不要\n")
+        write(native_skills / "pkw-native.md", good)
+        write(native_skills / "pkw-unregistered.md", hybrid_skill("pkw-unregistered", "なし\n", "不要\n"))
+        write(native_skills / "pkw-linked.md", hybrid_skill("pkw-linked", "なし\n", "不要\n") + "\n[関連](../00.04-classification-rule.md)\n")
+        write(
+            native / "config" / "bootstrap.toml",
+            "[[profiles.default.targets]]\n"
+            'id = "native-a"\n'
+            'source = "knowledge/00-rules/skills/pkw-native.md"\n'
+            'destination = ".gemini/config/skills/pkw-native/SKILL.md"\n'
+            'mode = "update-if-unmodified"\n'
+            "reverse = false\n\n"
+            "[[profiles.default.targets]]\n"
+            'id = "native-b"\n'
+            'source = "knowledge/00-rules/skills/pkw-linked.md"\n'
+            'destination = ".gemini/config/skills/pkw-linked/SKILL.md"\n'
+            'mode = "update-if-unmodified"\n',
+        )
+        found = run_hybrid(native)
+        assert not any("pkw-native.md" in error for error in found), found
+        assert any("requires a non-reverse native target" in error and "pkw-unregistered" in error for error in found), found
+        assert any("requires a non-reverse native target" in error and "pkw-linked" in error for error in found), found
+        assert any("must not use relative links" in error and "pkw-linked" in error for error in found), found
+
     print("validate_structure shared definition checks passed")
     return 0
 

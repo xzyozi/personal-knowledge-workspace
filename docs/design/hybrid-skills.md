@@ -83,17 +83,17 @@ description: （200文字以内、`|` を含まない）
 | 原本の扱い     | 原本は変更しない。fact側に出典の相対パスを書く                                                           |
 | 取り消し       | Gitの差分で戻す。スクリプトは削除しない                                                                  |
 
-## ネイティブSkillへの配布（別作業）
+## ネイティブSkillへの配布
 
-各ツールのSkill置き場へ配布する場合は、`<name>.md` を `<name>/SKILL.md` に変換します。
+各ツールのSkill置き場へは、`<name>.md` を `<name>/SKILL.md` の位置へ複製します。frontmatterと本文はネイティブ形式と同じため、内容の変換は不要です。
 
-| ツール          | 置き場の候補                     | 状態                 |
-| --------------- | -------------------------------- | -------------------- |
-| Kiro            | `.kiro/skills/<name>/SKILL.md`   | 未実装               |
-| Claude Code     | `.claude/skills/<name>/SKILL.md` | 未実装               |
-| Antigravity CLI | `.agents/skills/<name>/SKILL.md` | 公式情報の確認が前提 |
+| ツール          | 置き場                                                  | 状態     |
+| --------------- | ------------------------------------------------------- | -------- |
+| Kiro            | `.kiro/skills/<name>/SKILL.md`                          | 未実装   |
+| Claude Code     | `.claude/skills/<name>/SKILL.md`                        | 未実装   |
+| Antigravity CLI | `~/.gemini/config/skills/<name>/SKILL.md`（グローバル） | 実装済み |
 
-正本は `knowledge/00-rules/skills/` のままで、配布先は変換した複製です。配布先の編集は、reverse-bootstrapの対象にしません。
+正本は `knowledge/00-rules/skills/` のままで、配布先は複製です。配布先の編集は、reverse-bootstrapの対象にしません（targetの `reverse = false`）。詳細は [shared-agents.md](shared-agents.md) の「ネイティブSkillへの配布」を参照してください。
 
 ## 検証
 
@@ -102,6 +102,8 @@ description: （200文字以内、`|` を含まない）
 - Skill本文に、固定見出し（目的、実行（スクリプト）、判断（モデル）、承認ゲート、禁止事項）がある。
 - 「実行（スクリプト）」に書かれたスクリプトのパスが、リポジトリに存在する。
 - スクリプトを使うSkillの「承認ゲート」に、`--apply --confirm` の記述がある。
+- すべてのSkillに、`reverse = false` のネイティブSkill配布対象がある。
+- Skill本文に、相対パスのリンクがない（配布先で壊れるため）。
 - Skill本文に、絶対パスと秘密情報がない（既存検査を維持）。
 
 ## 実装順序
@@ -111,7 +113,7 @@ description: （200文字以内、`|` を含まない）
 3. 実装済み: `pkw-promote-template` を追加する（スクリプトは `reverse_bootstrap.py`）。
 4. 実装済み: `validate_structure.py` に見出し、スクリプトパス、`--apply --confirm` の検査を追加する。
 5. 実装済み: `pkw-promote-fact` と `promote_fact.py` を実装する。
-6. 未実装: ネイティブSkillへの配布を追加する。
+6. 一部実装済み: ネイティブSkillへの配布。Antigravity CLIは実装済み。KiroとClaude Codeは未実装。
 
 ## 範囲外
 

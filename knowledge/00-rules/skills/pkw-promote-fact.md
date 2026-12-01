@@ -40,7 +40,7 @@ description: 04-sources/の原本から検証済みの事実を抽出して候�
    ```
 
 4. 出典は `04-sources/` 配下の相対パスにします。検証日と検証方法は、実際に確認した内容を書きます。確認していないものは候補にしません。
-5. 分類は [分類ルール](../00.04-classification-rule.md) に従います。
+5. 分類は `knowledge/00-rules/00.04-classification-rule.md` に従います。
 
 ## 承認ゲート
 

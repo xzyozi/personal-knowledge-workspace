@@ -148,6 +148,26 @@ def assert_delete_candidate_is_git_visible(root: Path) -> None:
     assert any(item["action"] == "delete" for item in read_reverse_report(worktree)["items"])
 
 
+def assert_native_skill_copy_is_not_reversed(root: Path) -> None:
+    worktree, target = prepare_fixture(root, "native-skill-worktree")
+    name = "pkw-promote-fact"
+    source = worktree / "knowledge" / "00-rules" / "skills" / f"{name}.md"
+    native = target / ".gemini" / "config" / "skills" / name / "SKILL.md"
+    assert native.read_bytes() == source.read_bytes(), "ネイティブSkillは正本と同一内容で配布される"
+    original = source.read_bytes()
+
+    native.write_bytes(native.read_bytes() + b"\n# edited native copy\n")
+    result = run_script(worktree, "reverse_bootstrap.py", "--apply", "--confirm")
+    assert result.returncode == 0, result.stderr
+    assert source.read_bytes() == original, "ネイティブSkillの編集は正本へ戻さない"
+
+    native.unlink()
+    result = run_script(worktree, "reverse_bootstrap.py", "--apply", "--confirm")
+    assert result.returncode == 0, result.stderr
+    assert source.read_bytes() == original, "ネイティブSkillの削除で正本を削除しない"
+    assert not any(".gemini/config/skills" in item["destination"] for item in read_reverse_report(worktree)["items"])
+
+
 def assert_safety_guards(root: Path) -> None:
     worktree = prepare_worktree(root, "missing-state-worktree")
     target = root / "missing-state-target"
@@ -218,6 +238,7 @@ def main() -> int:
         assert_dry_run_and_apply(root)
         assert_new_file_is_reversed(root)
         assert_delete_candidate_is_git_visible(root)
+        assert_native_skill_copy_is_not_reversed(root)
         assert_safety_guards(root)
         assert_managed_block_is_excluded(root)
     print("reverse-bootstrap fixture validation passed")

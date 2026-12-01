@@ -100,7 +100,7 @@ git diff
 
 実行開始時にGit作業ツリーがcleanでない場合、または`bootstrap-state.json`がない場合は停止します。commitとpushは自動実行しません。
 
-`managed-block`モードの対象は、reverse-bootstrapの対象外です。利用者の個人的な記述が混ざるファイルを、テンプレートへ取り込まないためです。dry-runには、除外した旨の警告が表示されます。
+`managed-block`モードの対象と、`bootstrap.toml`のtargetに`reverse = false`を指定した対象（ネイティブSkillの複製）は、reverse-bootstrapの対象外です。利用者の個人的な記述が混ざるファイルを、テンプレートへ取り込まないためです。dry-runには、除外した旨の警告が表示されます。
 
 外部送信、クラウド接続、ユーザー環境側の削除、公開などの不可逆操作は行いません。リポジトリ側の削除候補はdry-runで表示し、`--apply --confirm`時だけ反映します。
 

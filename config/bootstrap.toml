@@ -174,6 +174,41 @@ destination = "knowledge/00-rules"
 mode = "update-if-unmodified"
 revision = 1
 
+# Antigravityのグローバルskillとして、共有Skillを配布する。
+# ネイティブSkillは<name>/SKILL.mdの形式。内容は同一で、配布先は複製のため、
+# reverse-bootstrapの対象外にする（reverse = false）。
+[[profiles.default.targets]]
+id = "antigravity-skill-pkw-verify-knowledge-load"
+source = "knowledge/00-rules/skills/pkw-verify-knowledge-load.md"
+destination = ".gemini/config/skills/pkw-verify-knowledge-load/SKILL.md"
+mode = "update-if-unmodified"
+revision = 1
+reverse = false
+
+[[profiles.default.targets]]
+id = "antigravity-skill-pkw-init-knowledge"
+source = "knowledge/00-rules/skills/pkw-init-knowledge.md"
+destination = ".gemini/config/skills/pkw-init-knowledge/SKILL.md"
+mode = "update-if-unmodified"
+revision = 1
+reverse = false
+
+[[profiles.default.targets]]
+id = "antigravity-skill-pkw-promote-template"
+source = "knowledge/00-rules/skills/pkw-promote-template.md"
+destination = ".gemini/config/skills/pkw-promote-template/SKILL.md"
+mode = "update-if-unmodified"
+revision = 1
+reverse = false
+
+[[profiles.default.targets]]
+id = "antigravity-skill-pkw-promote-fact"
+source = "knowledge/00-rules/skills/pkw-promote-fact.md"
+destination = ".gemini/config/skills/pkw-promote-fact/SKILL.md"
+mode = "update-if-unmodified"
+revision = 1
+reverse = false
+
 [profiles.personal]
 extends = "default"
 description = "defaultと同じ構成。個人側の骨格は init_knowledge.py で作る（テンプレート作者の原本を配らないため、knowledge/の骨格はここでは配らない）"

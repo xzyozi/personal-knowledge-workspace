@@ -248,7 +248,7 @@ def make_mappings(settings: dict[str, Any]) -> dict[tuple[str, str], Mapping]:
     mappings: dict[tuple[str, str], Mapping] = {}
     target_root = settings["target_root"]
     for spec in settings["targets"]:
-        if spec.mode == "managed-block":
+        if spec.mode == "managed-block" or not spec.reverse:
             continue
         source_rel = validate_relative_path(spec.source, f"{spec.id}.source")
         destination_rel = validate_relative_path(spec.destination, f"{spec.id}.destination")
