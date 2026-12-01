@@ -170,6 +170,26 @@ python scripts/view_bootstrap_report.py --report init
 - テンプレート作者の原本（`04-sources/`の日付付きの記録）は配りません。
 - 詳細は`docs/design/init-knowledge.md`を参照してください。
 
+## factの昇格
+
+`04-sources/`の原本から、検証済みの事実を`02-facts/`へ昇格します。候補の抽出と下書きはSkill`pkw-promote-fact`（モデル）が行い、書き込みは`promote_fact.py`が行います。
+
+```powershell
+# dry-run（既定）
+python scripts/promote_fact.py
+
+# 昇格
+python scripts/promote_fact.py --apply --confirm
+
+# レポートを表示
+python scripts/view_bootstrap_report.py --report promote
+```
+
+- 対象は、個人側の`knowledge/04-sources/04.00-inbox/fact-candidates/`の`*.md`です。
+- 候補には、出典（`04-sources/`配下の相対パス）、検証日、検証方法が必要です。
+- 秘密情報、絶対パスを含む候補、既存のfactと同名の候補は昇格しません。原本と候補は変更しません。
+- 詳細は`docs/design/hybrid-skills.md`を参照してください。
+
 ## 共有エージェント
 
 入口ファイルから、このプロジェクトが管理する共有エージェント（`knowledge/00-rules/agents/pkw-knowledge-steward.md`）を読めます。エージェントは、内部のSkillの一覧（名前と説明）を持ち、現在の作業に該当するSkillだけ本文を読みます。

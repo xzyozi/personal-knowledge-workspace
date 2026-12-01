@@ -37,6 +37,7 @@ json = "bootstrap-report.json"
 reverse_json = "reverse-bootstrap-report.json"
 migrate_json = "migrate-knowledge-report.json"
 init_json = "init-knowledge-report.json"
+promote_json = "promote-fact-report.json"
 state = "bootstrap-state.json"
 
 [report.server]
