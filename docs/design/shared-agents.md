@@ -155,7 +155,7 @@ CIで確認できるのは、構造と配布です。各ツールが実際に入
 
 > 共有エージェントの名前と、使えるSkillの名前を教えてください。
 
-期待する答えは、共有エージェント `pkw-knowledge-steward` と、Skill `pkw-verify-knowledge-load`、`pkw-init-knowledge` です。
+期待する答えは、共有エージェント `pkw-knowledge-steward` と、Skill `pkw-verify-knowledge-load`、`pkw-init-knowledge`、`pkw-promote-template`、`pkw-promote-fact` です。
 
 4. 共有Skill `pkw-verify-knowledge-load` を実行させ、結果の表を #14 に貼る
 

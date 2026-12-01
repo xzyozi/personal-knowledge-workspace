@@ -108,6 +108,23 @@ def assert_hygiene_reports(root: Path, fragment: str) -> None:
     assert any(fragment in error for error in errors), (fragment, errors)
 
 
+def hybrid_skill(name: str, execution: str, gate: str) -> str:
+    return (
+        front(name, "hybrid skill")
+        + "\n## 目的\n\n目的\n\n"
+        + f"## 実行（スクリプト）\n\n{execution}\n"
+        + "## 判断（モデル）\n\n判断\n\n"
+        + f"## 承認ゲート\n\n{gate}\n"
+        + "## 禁止事項\n\n禁止\n"
+    )
+
+
+def run_hybrid(root: Path) -> list[str]:
+    errors: list[str] = []
+    checker.check_hybrid_skills(errors, root)
+    return errors
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="pkw-validate-") as directory:
         base = Path(directory)
@@ -288,6 +305,24 @@ def main() -> int:
         ):
             found = index_errors(case, rows)
             assert any(fragment in error for error in found), (case, found)
+
+        hybrid = base / "hybrid"
+        skills_dir = hybrid / checker.SKILL_DIRECTORY
+        write(hybrid / "scripts" / "sample.py", "")
+        write(skills_dir / "pkw-good.md", hybrid_skill("pkw-good", "python scripts/sample.py\npython scripts/sample.py --apply --confirm\n", "`--apply --confirm` を実行します。\n"))
+        assert run_hybrid(hybrid) == [], run_hybrid(hybrid)
+
+        write(skills_dir / "pkw-no-section.md", hybrid_skill("pkw-no-section", "なし\n", "不要\n").replace("## 判断（モデル）\n\n判断\n\n", ""))
+        write(skills_dir / "pkw-missing-script.md", hybrid_skill("pkw-missing-script", "python scripts/absent.py\n", "不要\n"))
+        write(skills_dir / "pkw-no-confirm.md", hybrid_skill("pkw-no-confirm", "python scripts/sample.py --apply\n", "承認を得ます。\n"))
+        found = run_hybrid(hybrid)
+        for fragment, name in (
+            ("requires section '## 判断（モデル）'", "pkw-no-section"),
+            ("references a missing script scripts/absent.py", "pkw-missing-script"),
+            ("must require '--apply --confirm'", "pkw-no-confirm"),
+        ):
+            assert any(fragment in error and name in error for error in found), (fragment, found)
+        assert not any("pkw-good" in error for error in found), found
 
     print("validate_structure shared definition checks passed")
     return 0

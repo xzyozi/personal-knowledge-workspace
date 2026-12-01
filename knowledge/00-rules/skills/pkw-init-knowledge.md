@@ -7,15 +7,29 @@ description: 個人側のknowledge/に、テンプレートの骨格をなけれ
 
 ## 目的
 
-個人側の `knowledge/` に、テンプレートの骨格（READMEや `projects/INDEX.md` など）を、なければ作成します。既存のファイルは変更しません。実際の作成は、テンプレートリポジトリの `scripts/init_knowledge.py` が行います。
+個人側の `knowledge/` に、テンプレートの骨格（READMEや `projects/INDEX.md` など）を、なければ作成します。既存のファイルは変更しません。
 
-## 手順
+## 実行（スクリプト）
 
-1. **場所の確認**: テンプレートリポジトリの場所を、利用者に確認します。推測しません。
-2. **dry-run**: テンプレートリポジトリで `python scripts/init_knowledge.py` を実行し、結果を利用者に見せます。`CREATE` は作成される項目で、既存の項目はスキップされます。
-3. **承認**: 利用者が内容を承認したことを確認します。承認がなければ、ここで止めます。
-4. **適用**: 利用者の承認後だけ、`python scripts/init_knowledge.py --apply --confirm` を実行します。
-5. **確認**: 終了コードと、結果の要約（`create` と `skip` の件数）を確認します。`error` の項目があれば、利用者に報告して止めます。レポートは `python scripts/view_bootstrap_report.py --report init` で見られます。
+実際の作成は、テンプレートリポジトリの `scripts/init_knowledge.py` が行います。
+
+- dry-run: `python scripts/init_knowledge.py`（既定。何も作成しません）
+- 適用: `python scripts/init_knowledge.py --apply --confirm`
+- 終了コード: `0` は成功、`10` は作成できない項目あり、`30` は安全上の停止です。
+- レポート: `python scripts/view_bootstrap_report.py --report init`
+- テンプレートリポジトリがない環境では実行できません。その場合は利用者に実行を依頼します。
+
+## 判断（モデル）
+
+- テンプレートリポジトリの場所を、利用者に確認します。推測しません。
+- dry-runの結果を説明します。`CREATE` は作成される項目で、既存の項目はスキップされます。
+- 適用後は、終了コードと結果の要約（`create` と `skip` の件数）を確認します。`error` の項目があれば、利用者に報告して止めます。
+
+## 承認ゲート
+
+1. dry-runの結果を利用者に見せます。
+2. 利用者が内容を承認したことを確認します。承認がなければ、ここで止めます。
+3. 承認後だけ、`--apply --confirm` を実行します。
 
 ## 出力形式
 

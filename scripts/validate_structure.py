@@ -45,6 +45,7 @@ REQUIRED_FILES = (
     "docs/design/reverse-bootstrap.md",
     "docs/design/migrate-knowledge.md",
     "docs/design/shared-agents.md",
+    "docs/design/hybrid-skills.md",
     "reports/bootstrap-report.html",
     "reports/README.md",
     ".gemini/GEMINI.md",
@@ -58,6 +59,8 @@ REQUIRED_FILES = (
     "knowledge/00-rules/agents/README.md",
     "knowledge/00-rules/agents/pkw-knowledge-steward.md",
     "knowledge/00-rules/skills/README.md",
+    "knowledge/00-rules/skills/pkw-promote-template.md",
+    "knowledge/00-rules/skills/pkw-promote-fact.md",
     "knowledge/01-private/.gitignore",
     "knowledge/06-large/.gitignore",
     "knowledge/projects/INDEX.md",
@@ -69,6 +72,8 @@ REQUIRED_FILES = (
     "scripts/test_bootstrap.py",
     "scripts/test_reverse_bootstrap.py",
     "scripts/init_knowledge.py",
+    "scripts/promote_fact.py",
+    "scripts/test_promote_fact.py",
     "scripts/test_migrate_knowledge.py",
     "scripts/test_init_knowledge.py",
     "scripts/test_validate_structure.py",
@@ -285,6 +290,53 @@ def check_shared_definitions(errors: list[str], root: Path = ROOT) -> None:
                 continue
             if reference not in entry_text:
                 errors.append(f"entry does not reference agent {reference}: {entry}")
+
+
+SKILL_SECTIONS = ("目的", "実行（スクリプト）", "判断（モデル）", "承認ゲート", "禁止事項")
+SCRIPT_SECTION = "実行（スクリプト）"
+APPROVAL_SECTION = "承認ゲート"
+SCRIPT_PATH = re.compile(r"scripts/[A-Za-z0-9_./-]+\.py")
+
+
+def split_sections(text: str) -> dict[str, str]:
+    """コードブロックの外にある「## 見出し」ごとに、本文を分割する。"""
+    sections: dict[str, list[str]] = {}
+    current: str | None = None
+    in_fence = False
+    for line in text.split("\n"):
+        if FENCE_LINE.match(line):
+            in_fence = not in_fence
+        elif not in_fence and line.startswith("## "):
+            current = line[3:].strip()
+            sections.setdefault(current, [])
+            continue
+        if current is not None:
+            sections[current].append(line)
+    return {name: "\n".join(lines) for name, lines in sections.items()}
+
+
+def check_hybrid_skills(errors: list[str], root: Path = ROOT) -> None:
+    """共有Skillが、判断と実行と承認を分けた固定の見出しを持つことを検査する。"""
+    base = root / SKILL_DIRECTORY
+    if not base.is_dir():
+        return
+    for path in sorted(base.glob("*.md")):
+        if path.name == "README.md":
+            continue
+        relative = path.relative_to(root).as_posix()
+        text = read_text(path)
+        if text is None:
+            continue
+        sections = split_sections(text)
+        for heading in SKILL_SECTIONS:
+            if heading not in sections:
+                errors.append(f"skill requires section '## {heading}': {relative}")
+        execution = sections.get(SCRIPT_SECTION, "")
+        for script in sorted(set(SCRIPT_PATH.findall(execution))):
+            if not (root / script).is_file():
+                errors.append(f"skill references a missing script {script}: {relative}")
+        if "--apply" in execution and "--apply --confirm" not in sections.get(APPROVAL_SECTION, ""):
+            errors.append(f"skill with --apply must require '--apply --confirm' in '## {APPROVAL_SECTION}': {relative}")
 
 
 MANAGED_START = re.compile(r'<!--\s*pkw:managed:start\s+id="([^"]+)"')
@@ -520,6 +572,7 @@ def main() -> int:
     check_ai_directories(errors)
     check_sensitive_names(errors)
     check_shared_definitions(errors)
+    check_hybrid_skills(errors)
     check_global_entries(errors)
     check_legacy_names(errors)
     check_markdown_hygiene(errors)
