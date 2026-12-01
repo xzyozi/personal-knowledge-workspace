@@ -330,22 +330,25 @@ def main() -> int:
         write(native_skills / "pkw-native.md", good)
         write(native_skills / "pkw-unregistered.md", hybrid_skill("pkw-unregistered", "なし\n", "不要\n"))
         write(native_skills / "pkw-linked.md", hybrid_skill("pkw-linked", "なし\n", "不要\n") + "\n[関連](../00.04-classification-rule.md)\n")
-        write(
-            native / "config" / "bootstrap.toml",
-            "[[profiles.default.targets]]\n"
-            'id = "native-a"\n'
-            'source = "knowledge/00-rules/skills/pkw-native.md"\n'
-            'destination = ".gemini/config/skills/pkw-native/SKILL.md"\n'
-            'mode = "update-if-unmodified"\n'
-            "reverse = false\n\n"
-            "[[profiles.default.targets]]\n"
-            'id = "native-b"\n'
-            'source = "knowledge/00-rules/skills/pkw-linked.md"\n'
-            'destination = ".gemini/config/skills/pkw-linked/SKILL.md"\n'
-            'mode = "update-if-unmodified"\n',
-        )
+        def native_target(target_id: str, name: str, native_root: str, reverse: bool = False) -> str:
+            return (
+                "[[profiles.default.targets]]\n"
+                f'id = "{target_id}"\n'
+                f'source = "knowledge/00-rules/skills/{name}.md"\n'
+                f'destination = "{native_root}/{name}/SKILL.md"\n'
+                'mode = "update-if-unmodified"\n'
+                + ("" if reverse else "reverse = false\n")
+                + "\n"
+            )
+
+        config = "".join(native_target(f"native-{index}", "pkw-native", native_root) for index, native_root in enumerate(checker.NATIVE_SKILL_ROOTS))
+        config += native_target("linked-gemini", "pkw-linked", checker.NATIVE_SKILL_ROOTS[0])
+        config += native_target("linked-kiro", "pkw-linked", checker.NATIVE_SKILL_ROOTS[1], reverse=True)
+        write(native / "config" / "bootstrap.toml", config)
         found = run_hybrid(native)
         assert not any("pkw-native.md" in error for error in found), found
+        assert any(".kiro/skills/pkw-linked/SKILL.md" in error and "non-reverse" in error for error in found), found
+        assert any(".claude/skills/pkw-linked/SKILL.md" in error and "non-reverse" in error for error in found), found
         assert any("requires a non-reverse native target" in error and "pkw-unregistered" in error for error in found), found
         assert any("requires a non-reverse native target" in error and "pkw-linked" in error for error in found), found
         assert any("must not use relative links" in error and "pkw-linked" in error for error in found), found

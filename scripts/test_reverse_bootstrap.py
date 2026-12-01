@@ -152,20 +152,25 @@ def assert_native_skill_copy_is_not_reversed(root: Path) -> None:
     worktree, target = prepare_fixture(root, "native-skill-worktree")
     name = "pkw-promote-fact"
     source = worktree / "knowledge" / "00-rules" / "skills" / f"{name}.md"
-    native = target / ".gemini" / "config" / "skills" / name / "SKILL.md"
-    assert native.read_bytes() == source.read_bytes(), "ネイティブSkillは正本と同一内容で配布される"
     original = source.read_bytes()
+    roots = (Path(".gemini/config/skills"), Path(".kiro/skills"), Path(".claude/skills"))
+    natives = [target / root / name / "SKILL.md" for root in roots]
+    for native in natives:
+        assert native.read_bytes() == original, "ネイティブSkillは正本と同一内容で配布される"
 
-    native.write_bytes(native.read_bytes() + b"\n# edited native copy\n")
+    for native in natives:
+        native.write_bytes(native.read_bytes() + b"\n# edited native copy\n")
     result = run_script(worktree, "reverse_bootstrap.py", "--apply", "--confirm")
     assert result.returncode == 0, result.stderr
     assert source.read_bytes() == original, "ネイティブSkillの編集は正本へ戻さない"
 
-    native.unlink()
+    for native in natives:
+        native.unlink()
     result = run_script(worktree, "reverse_bootstrap.py", "--apply", "--confirm")
     assert result.returncode == 0, result.stderr
     assert source.read_bytes() == original, "ネイティブSkillの削除で正本を削除しない"
-    assert not any(".gemini/config/skills" in item["destination"] for item in read_reverse_report(worktree)["items"])
+    destinations = [item["destination"] for item in read_reverse_report(worktree)["items"]]
+    assert not any(root.as_posix() in destination for root in roots for destination in destinations)
 
 
 def assert_safety_guards(root: Path) -> None:

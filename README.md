@@ -74,7 +74,15 @@ Antigravity CLI（`agy`）も、リポジトリのルートの`AGENTS.md`を自�
 
 ### ネイティブSkill
 
-共有Skill（`knowledge/00-rules/skills/`）は、bootstrapでAntigravityのグローバルSkillとして`~/.gemini/config/skills/<name>/SKILL.md`へも配布されます。内容は正本と同一の複製で、reverse-bootstrapの対象外です（`config/bootstrap.toml`の`reverse = false`）。編集は正本に対して行ってください。
+共有Skill（`knowledge/00-rules/skills/`）は、bootstrapで各ツールのグローバルSkillとしても配布されます。
+
+| ツール          | 配布先                                    |
+| --------------- | ----------------------------------------- |
+| Antigravity CLI | `~/.gemini/config/skills/<name>/SKILL.md` |
+| Kiro            | `~/.kiro/skills/<name>/SKILL.md`          |
+| Claude Code     | `~/.claude/skills/<name>/SKILL.md`        |
+
+内容は正本と同一の複製で、reverse-bootstrapの対象外です（`config/bootstrap.toml`の`reverse = false`）。編集は正本に対して行ってください。
 
 ### ツール別のグローバル入口
 

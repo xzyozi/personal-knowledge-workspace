@@ -122,10 +122,17 @@ Antigravity CLI（`agy`）は、次の場所からルールを累積して読み
 
 ## ネイティブSkillへの配布
 
-共有Skillは、Antigravity CLIのグローバルSkillとして `~/.gemini/config/skills/<name>/SKILL.md` へも配布します。
+共有Skillは、各ツールのグローバルSkillとして次の場所へも配布します（公式ドキュメントで確認、確認日2026-10-16）。
 
-- Skillの形式（`name` と `description` のfrontmatter、平文の本文）が、ネイティブ形式と同じため、変換せずに複製します。
-- bootstrapの `default` profileのtargetとして、Skillごとに登録します。`source` は `knowledge/00-rules/skills/<name>.md`、`destination` は `.gemini/config/skills/<name>/SKILL.md` です。
+| ツール          | 配布先（ホーム側）                        |
+| --------------- | ----------------------------------------- |
+| Antigravity CLI | `~/.gemini/config/skills/<name>/SKILL.md` |
+| Kiro            | `~/.kiro/skills/<name>/SKILL.md`          |
+| Claude Code     | `~/.claude/skills/<name>/SKILL.md`        |
+
+- Skillの形式（`name` と `description` のfrontmatter、平文の本文）が、3ツールのネイティブ形式と同じため、変換せずに複製します。Kiroは、`name` がフォルダ名と一致し、小文字・数字・ハイフンだけであること、`description` が1024文字以内であることを要求します。共有Skillの命名規則（`pkw-` のkebab-case、`name` とファイル名の一致、`description` 200文字以内）は、これを満たします。
+- bootstrapの `default` profileのtargetとして、ツールとSkillごとに登録します。`source` は `knowledge/00-rules/skills/<name>.md`、`destination` は上表のパスです。
+- Kiroの `~/.kiro/skills/` と Claude Codeの `~/.claude/skills/` には、利用者自身のSkillもあります。共有Skillは `pkw-` で始まるため、名前は衝突しません。
 - 配布先は複製のため、`reverse = false` を指定し、reverse-bootstrapの対象外にします。配布先を編集しても、正本へ戻りません。配布先を削除しても、正本は削除されません。
 - Skill本文では、相対パスのリンクを使いません。配布先で壊れるためです。リポジトリ内のファイルは、バッククォートの相対パスで示します。
 - `validate_structure.py` が、すべてのSkillに配布対象があること、相対リンクがないことを検査します。
@@ -206,7 +213,7 @@ bootstrapは削除をしません。次の旧ファイルを配布済みの環�
 `~/.kiro/steering/knowledge-entry.md` は、利用者が未変更であれば、bootstrapが更新します。
 
 ## 制約
-- 入口からの参照は、ツールが専用ディレクトリのSkillを自動で見つけて起動する仕組みとは別物です。入口の指示にモデルが従って読む方式です。ネイティブSkillへの配布は、Antigravity CLIだけ対応済みです（「ネイティブSkillへの配布」を参照）。
+- 入口からの参照は、ツールが専用ディレクトリのSkillを自動で見つけて起動する仕組みとは別物です。入口の指示にモデルが従って読む方式です。ネイティブSkillへの配布は、Antigravity CLI、Kiro、Claude Codeに対応済みです（「ネイティブSkillへの配布」を参照）。Codexは未対応です。
 - ツール固有の機能（サブエージェントの呼び出し、ツールの権限）は、初版では扱いません。
 - 各AIツールが入口を実際に読むかは、実機確認の節の手順で確認します。Kiroでは、グローバルsteeringが読み込まれることを確認しました（#12）。
 - 秘密情報、個人情報、絶対パスを書きません。
@@ -214,4 +221,4 @@ bootstrapは削除をしません。次の旧ファイルを配布済みの環�
 ## 範囲外
 
 - 実機での確認結果（#12、#14）は、確認後に追記します。
-- Antigravity CLI以外のネイティブな置き場（例: `.kiro/skills/`、`.claude/skills/`）への配布は、必要になった時点で追加します。正本は `knowledge/00-rules/` のままです。
+- Codexのネイティブな置き場への配布は、公式情報を確認したうえで、必要になった時点で追加します。正本は `knowledge/00-rules/` のままです。

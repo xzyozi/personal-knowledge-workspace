@@ -342,16 +342,18 @@ def check_hybrid_skills(errors: list[str], root: Path = ROOT) -> None:
                 errors.append(f"skill must not use relative links (native copies break them): {match.group(1)} in {relative}")
         native_targets = load_native_skill_targets(root)
         if native_targets is not None:
-            expected = f"{NATIVE_SKILL_ROOT}/{path.stem}/SKILL.md"
-            if native_targets.get(relative) != expected:
-                errors.append(f"skill requires a non-reverse native target to {expected}: {relative}")
+            for native_root in NATIVE_SKILL_ROOTS:
+                expected = f"{native_root}/{path.stem}/SKILL.md"
+                if expected not in native_targets.get(relative, set()):
+                    errors.append(f"skill requires a non-reverse native target to {expected}: {relative}")
 
 
-NATIVE_SKILL_ROOT = ".gemini/config/skills"
+# ネイティブSkillの配布先（Antigravity、Kiro、Claude Code）
+NATIVE_SKILL_ROOTS = (".gemini/config/skills", ".kiro/skills", ".claude/skills")
 
 
-def load_native_skill_targets(root: Path) -> dict[str, str] | None:
-    """defaultプロファイルのうち、reverse = falseの配布対象を {source: destination} で返す。設定を読めなければNone。"""
+def load_native_skill_targets(root: Path) -> dict[str, set[str]] | None:
+    """defaultプロファイルのうち、reverse = falseの配布対象を {source: {destination}} で返す。設定を読めなければNone。"""
     config_text = read_text(root / "config" / "bootstrap.toml")
     if config_text is None:
         return None
@@ -362,11 +364,11 @@ def load_native_skill_targets(root: Path) -> dict[str, str] | None:
     targets = config.get("profiles", {}).get("default", {}).get("targets", [])
     if not isinstance(targets, list):
         return None
-    return {
-        str(target.get("source")): str(target.get("destination"))
-        for target in targets
-        if isinstance(target, dict) and target.get("reverse") is False
-    }
+    result: dict[str, set[str]] = {}
+    for target in targets:
+        if isinstance(target, dict) and target.get("reverse") is False:
+            result.setdefault(str(target.get("source")), set()).add(str(target.get("destination")))
+    return result
 
 
 MANAGED_START = re.compile(r'<!--\s*pkw:managed:start\s+id="([^"]+)"')

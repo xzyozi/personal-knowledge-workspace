@@ -89,8 +89,8 @@ description: （200文字以内、`|` を含まない）
 
 | ツール          | 置き場                                                  | 状態     |
 | --------------- | ------------------------------------------------------- | -------- |
-| Kiro            | `.kiro/skills/<name>/SKILL.md`                          | 未実装   |
-| Claude Code     | `.claude/skills/<name>/SKILL.md`                        | 未実装   |
+| Kiro            | `~/.kiro/skills/<name>/SKILL.md`（グローバル）          | 実装済み |
+| Claude Code     | `~/.claude/skills/<name>/SKILL.md`（グローバル）        | 実装済み |
 | Antigravity CLI | `~/.gemini/config/skills/<name>/SKILL.md`（グローバル） | 実装済み |
 
 正本は `knowledge/00-rules/skills/` のままで、配布先は複製です。配布先の編集は、reverse-bootstrapの対象にしません（targetの `reverse = false`）。詳細は [shared-agents.md](shared-agents.md) の「ネイティブSkillへの配布」を参照してください。
@@ -113,7 +113,7 @@ description: （200文字以内、`|` を含まない）
 3. 実装済み: `pkw-promote-template` を追加する（スクリプトは `reverse_bootstrap.py`）。
 4. 実装済み: `validate_structure.py` に見出し、スクリプトパス、`--apply --confirm` の検査を追加する。
 5. 実装済み: `pkw-promote-fact` と `promote_fact.py` を実装する。
-6. 一部実装済み: ネイティブSkillへの配布。Antigravity CLIは実装済み。KiroとClaude Codeは未実装。
+6. 実装済み: ネイティブSkillへの配布（Antigravity CLI、Kiro、Claude Code）。Codexは未対応。
 
 ## 範囲外
 
