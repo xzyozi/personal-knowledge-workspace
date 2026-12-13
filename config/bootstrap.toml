@@ -133,6 +133,20 @@ mode = "managed-block"
 revision = 1
 
 [[profiles.default.targets]]
+id = "antigravity-setup-permissions"
+source = ".gemini/antigravity-cli/setup_permissions.py"
+destination = ".gemini/antigravity-cli/setup_permissions.py"
+mode = "update-if-unmodified"
+revision = 1
+
+[[profiles.default.targets]]
+id = "antigravity-global-rules"
+source = ".gemini/config/GEMINI.md"
+destination = ".gemini/config/GEMINI.md"
+mode = "update-if-unmodified"
+revision = 1
+
+[[profiles.default.targets]]
 id = "claude-readme"
 source = ".claude/README.md"
 destination = ".claude/README.md"

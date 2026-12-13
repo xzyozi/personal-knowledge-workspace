@@ -238,6 +238,12 @@ __marimo__/
 !/.gemini/README.md
 !/.gemini/GEMINI.md
 !/.gemini/*.example
+!/.gemini/antigravity-cli/
+/.gemini/antigravity-cli/*
+!/.gemini/antigravity-cli/setup_permissions.py
+!/.gemini/config/
+/.gemini/config/*
+!/.gemini/config/GEMINI.md
 /.claude/*
 !/.claude/README.md
 !/.claude/CLAUDE.md
